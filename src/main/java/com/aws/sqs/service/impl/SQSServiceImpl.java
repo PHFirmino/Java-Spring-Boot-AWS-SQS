@@ -9,6 +9,7 @@ import io.awspring.cloud.sqs.annotation.SqsListener;
 import io.awspring.cloud.sqs.operations.SqsTemplate;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
+import software.amazon.awssdk.services.sqs.SqsAsyncClient;
 import software.amazon.awssdk.services.sqs.model.CreateQueueRequest;
 import software.amazon.awssdk.services.sqs.model.DeleteQueueRequest;
 
@@ -19,7 +20,7 @@ import java.util.concurrent.ExecutionException;
 @Service
 public class SQSServiceImpl implements SQSService {
 
-    private SQSConfig sqsConfig;
+    private SqsAsyncClient sqsAsyncClient;
     private SQSMapper sqsMapper;
     private SqsTemplate sqsTemplate;
     private AWSProperties awsProperties;
@@ -27,8 +28,7 @@ public class SQSServiceImpl implements SQSService {
     @Override
     public List<SQSResponseDto> listSqs() {
         try{
-            return sqsConfig
-                    .sqsAsyncClient()
+            return sqsAsyncClient
                     .listQueues()
                     .get()
                     .queueUrls()
@@ -42,8 +42,7 @@ public class SQSServiceImpl implements SQSService {
 
     @Override
     public void createSqs(String name) {
-        sqsConfig
-            .sqsAsyncClient()
+        sqsAsyncClient
             .createQueue(
                 CreateQueueRequest
                     .builder()
@@ -54,8 +53,7 @@ public class SQSServiceImpl implements SQSService {
 
     @Override
     public void deleteSqs(String queueUrl) {
-        sqsConfig
-            .sqsAsyncClient()
+        sqsAsyncClient
             .deleteQueue(
                 DeleteQueueRequest
                     .builder()
